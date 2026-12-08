@@ -1,0 +1,174 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small mock of the COMET CRF tables that the script reads */
+5          libname cometdta '.';
+NOTE: Library COMETDTA assigned path=..
+6
+7          data cometdta.registration;
+8            length subject 8 site $8 eligible $3 eligible_std 8 newdcisdx $3 conirmpath $3 icparsign $3 icfutsign $3;
+9            input subject site $ eligible $ eligible_std newdcisdx $ conirmpath $ icparsign $ icfutsign $ lastmammdt confirmdcisdt icparsigndt icfutsigndt;
+10           format lastmammdt confirmdcisdt icparsigndt icfutsigndt datetime20.;
+11           datalines;
+16         ;
+17         run;
+NOTE: DATA COMETDTA.REGISTRATION
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set COMETDTA.REGISTRATION has 4 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+18
+19         data cometdta.randomize;
+20           length subject recordid 8 site $8 regime_name $24 regime_name_std 8 regime_name_drv $24 dcisage dcisage_std 8 microcalc $3 microcalc_std 8 grade $12 grade_std 8;
+21           input subject recordid site $ regime_name $ regime_name_std regime_name_drv $ randomized_at dcisage dcisage_std microcalc $ microcalc_std grade $ grade_std;
+22           format randomized_at datetime20.;
+23           datalines;
+27         ;
+28         run;
+NOTE: DATA COMETDTA.RANDOMIZE
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set COMETDTA.RANDOMIZE has 3 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+29
+30         data cometdta.raceeth;
+31           length subject recordid 8 site $8 race $20 racesp $20 per_bir_dt 8 race_std 8 ethnicity $24 ethnicity_std 8 initials $4;
+32           input subject recordid site $ race $ racesp $ per_bir_dt race_std ethnicity $ ethnicity_std initials $ now;
+33           format now per_bir_dt datetime20.;
+34           datalines;
+38         ;
+39         run;
+NOTE: DATA COMETDTA.RACEETH
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set COMETDTA.RACEETH has 3 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+40
+41         data cometdta.onstudy;
+42           length subject recordid 8 height weight ecogpsbsl_std 8 dcislat $5 dcislat_std 8 hptuseyn $3 htusecur $3 hptlastdt 8
+43                  pregfullterm $8 pregfullterm_std 8 ageatfrstpregfullterm numdaughter numson 8
+44                  prevdcissurg $3 prevdcissurg_std 8 candforlumpectmy $3 candforlumpectmy_std 8 menostatrand $15 menostatrand_std 8;
+45           input subject recordid height weight ecogpsbsl_std dcislat $ dcislat_std hptuseyn $ htusecur $ hptlastdt pregfullterm $ pregfullterm_std
+46                 ageatfrstpregfullterm numdaughter numson prevdcissurg $ prevdcissurg_std candforlumpectmy $ candforlumpectmy_std menostatrand $ menostatrand_std;
+47           format hptlastdt datetime20.;
+48           datalines;
+52         ;
+53         run;
+NOTE: DATA COMETDTA.ONSTUDY
+
+NOTE: Processing inline DATALINES (3 lines)
+
+NOTE: The data set COMETDTA.ONSTUDY has 3 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+54         /*******************************************************************\
+55         *  PROGRAM:      COMET data description
+56         *  PROJECT:      AFT25: COMET                                      *
+57         *  PROGRAMMER:   Christel Rushing                                  *
+58         *  DATE:         12 July 2021                                      *
+59         *  DESCRIPTION:  summarizing data and switching             	   *
+60         *   NOTES:     data quality is the priority                        *
+61         \*******************************************************************/;
+62
+63
+64         libname cometdta '.';
+NOTE: Library COMETDTA assigned path=..
+65         %let cutdate='14Jun2021'd;
+66
+67         comment CRF: Registration;
+68         /** .N means the parent question was answered "No" so the follow-up should be blank. .M means the parent questioned wasn't answered and that is why the follow-up is blank. **/
+69         proc sql;
+70         	create table elig as
+71         	select subject, site, eligible, ELIGIBLE_STD as eligible_numeric label="Numeric Eligibility (1=Yes, 2=No)", NEWDCISDX
+72         		label="New diagnosis of DCIS without invasive cancer (Unilateral, bilateral, unifocal, multifocal, or multicentric DCIS or atypia verging on DCIS or DCIS + LCIS will be
+73         		eligible, provided that each meets eligibility criteria)", datepart(LASTMAMMDT) as dt_lastmammo format=date9. label="Date of last mammogram, should be <=120 days from
+74         		registration date or <=60 days from registration if patient has had prior surgery", datepart(CONFIRMDCISDT) as dt_dcisconfm format=date9.
+75         		label="Date of confirmation of DCIS, atypia verging on DCIS, DCIS+LCIS (last diagnostic core biopsy or surgical excision�must be <=120 days from registration date)",
+76         		CONIRMPATH label="Is there confirmation that pathology was reviewed by 2 pathologists?", ICPARSIGN label="Has patient signed an informed consent to participate in this study?",
+77         		ifn(missing(ICPARSIGN),.M, ifn(ICPARSIGN="No",.N,datepart(ICPARSIGNDT))) as dt_ic_this format=date9. label="Date informed consent for this study was signed",
+78         		ICFUTSIGN label="Has patient signed an informed consent to be contacted for future studies?",
+79         		ifn(missing(ICFUTSIGN),.M, ifn(ICFUTSIGN="No",.N,datepart(ICFUTSIGNDT))) as dt_ic_future format=date9. label="Date informed consent for future contact was signed"
+80         	from cometdta.registration
+81         	order by subject asc;
+82         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ELIG created, with 4 rows and 12 columns.
+NOTE: PROC SQL statement used.
+83
+84         comment CRF: Randomization;
+85         proc sql;
+86         	create table randomization as
+87         	select subject,recordid, site, REGIME_NAME,REGIME_NAME_STD as REGIME_numeric label="Numeric treatment code", REGIME_NAME_DRV label="Treatment Arm (derived field in database)",
+88         		datepart(RANDOMIZED_AT) as dt_randomized format=date9.,DCISAGE, DCISAGE_STD as dcisage_numeric,MICROCALC,MICROCALC_STD as microcalc_numeric, GRADE, GRADE_STD as grade_numeric
+89         	from cometdta.randomize
+90         	where datepart(RANDOMIZED_AT) le &cutdate.
+91         	order by subject asc, recordid asc;
+92         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.RANDOMIZATION created, with 3 rows and 13 columns.
+NOTE: PROC SQL statement used.
+93         /** recordid was included just in case subjects were in the data twice**/
+94         /** patients are not informed of arm assignment until after baseline survey packet. so check on arms and data completeness for baseline and then after**/
+95
+96
+97         comment CRF: Demographics;
+98         proc sql;
+99         	create table demographics_a as
+100        	select subject, recordid, site, datepart(PER_BIR_DT) as dt_birth format=date9. label='Date of birth',ifc(race="Other, specify",propcase(RACESP),propcase(race)) as race_comb
+101        		label="Race with any written in 'Other' included", race label='Original race variable',  RACE_STD as race_numeric label='Numeric codes for original race variable',
+102        		racesp,ethnicity,ETHNICITY_STD as ETHNICITY_numeric	label='Numeric codes for ethnicity variable',INITIALS,datepart(NOW) as dt_now format=date9.
+103        		label='a date variable from the demographic data named NOW'
+104        	from cometdta.raceeth
+105        	order by subject asc, recordid asc;
+106        quit; /**Patients were given the option to choose just one race. Some biracial pts chose "other" and then wrote in the two.
+107        		I wonder how many other biracial patients are in the dataset mispecified because they were told to choose just one and followed that instruction...**/
+108
+109
+110        comment CRF: On-Study;
+111        /** .N means the parent question was answered "No" so the follow-up should be blank. .M means the parent questioned wasn't answered and that is why the follow-up is blank. **/
+112        proc sql;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DEMOGRAPHICS_A created, with 3 rows and 12 columns.
+NOTE: PROC SQL statement used.
+113        	create table demographics_b as
+114        	select subject, recordid,height label='height in cm',weight label="weight in kg", weight/(height/100)**2 as cnr_bmi label="BMI kg/m^2", ECOGPSBSL_STD label='ECOG performance status',
+115        		DCISLAT, DCISLAT_STD as dcislat_numeric,HPTUSEYN as hrt_ever label="hormone replacement therapy use, ever",
+116        		ifn(missing(HPTUSEYN),.M, ifn(HPTUSEYN="No",.N,datepart(HPTLASTDT))) as dt_last_hpt format=date9. label="date of last hormone therapy use",
+117        		ifc(missing(HPTUSEYN),' ', ifc(HPTUSEYN="No",'No - Never had HRT',HTUSECUR)) as hrt_current label="hormone replacement therapy, currently" ,
+118        		PREGFULLTERM, PREGFULLTERM_STD as PREGFULLTERM_numeric,
+119        		ifn(missing(PREGFULLTERM) or strip(PREGFULLTERM)="Unknown",.M, ifn(PREGFULLTERM="No",.N,AGEATFRSTPREGFULLTERM)) as first_preg_age label="age at first full term pregnancy",
+120        		ifn(missing(PREGFULLTERM) or strip(PREGFULLTERM)="Unknown",.M, ifn(PREGFULLTERM="No",0,numdaughter)) as daughter_count label="number of daughters born",
+121        		ifn(missing(PREGFULLTERM) or strip(PREGFULLTERM)="Unknown",.M, ifn(PREGFULLTERM="No",0,numson)) as son_count label="number of sons born",
+122        		ifn(missing(PREGFULLTERM) or strip(PREGFULLTERM)="Unknown",.M, ifn(PREGFULLTERM="No",0,numdaughter))+
+123        		ifn(missing(PREGFULLTERM) or strip(PREGFULLTERM)="Unknown",.M, ifn(PREGFULLTERM="No",0,numson))as cnr_children_born label="number of children born",
+124        		PREVDCISSURG label="Has the patient had previous surgery for DCIS (must be <=120 days from registration date)?",
+125        		PREVDCISSURG_STD as PREVDCISSURG_numeric label="Numeric code for previous DCIS surgery indicator (1=Yes, 2=No)",
+126        		CANDFORLUMPECTMY label="Does the surgeon feel the patient was a candidate for lumpectomy at baseline assessment?",CANDFORLUMPECTMY_STD as CANDFORLUMPECTMY_numeric,
+127        		MENOSTATRAND label="Menopausal status at time of randomization",MENOSTATRAND_STD as MENOSTATRAND_numeric
+128        	from cometdta.onstudy
+129        	order by subject asc,recordid asc;
+130        quit; /** noticed subject 250016007 is missing everything in this table. should run a check on how many patients have no data in each table **/
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DEMOGRAPHICS_B created, with 3 rows and 23 columns.
+NOTE: PROC SQL statement used.
+131
+132        proc freq data=demographics_b;
+133        	tables _character_ / missing;
+134        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
