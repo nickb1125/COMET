@@ -1,0 +1,58 @@
+                                                   The Jenner System               15:58 Tuesday, December 8, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                  Cumulative    Cumulative
+                              dcislat    Frequency     Percent     Frequency      Percent
+                              ------------------------------------------------------------
+                              Left              2       66.67             2        66.67
+                              Right             1       33.33             3       100.00
+
+                                         hormone replacement therapy use, ever
+
+                                                                  Cumulative    Cumulative
+                             hrt_ever    Frequency     Percent     Frequency      Percent
+                             -------------------------------------------------------------
+                                                1       33.33             1        33.33
+                             No                 1       33.33             2        66.67
+                             Yes                1       33.33             3       100.00
+
+                                        hormone replacement therapy, currently
+
+                                                                       Cumulative    Cumulative
+                        hrt_current           Frequency     Percent     Frequency      Percent
+                        -----------------------------------------------------------------------
+                                                     1       33.33             1        33.33
+                        No                           1       33.33             2        66.67
+                        No - Never had HRT           1       33.33             3       100.00
+
+                                                                    Cumulative    Cumulative
+                           pregfullterm    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           No                     1       33.33             1        33.33
+                           Unknown                1       33.33             2        66.67
+                           Yes                    1       33.33             3       100.00
+
+               Has the patient had previous surgery for DCIS (must be <=120 days from registration date)?
+
+                                                                    Cumulative    Cumulative
+                           prevdcissurg    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           No                     2       66.67             2        66.67
+                           Yes                    1       33.33             3       100.00
+
+                Does the surgeon feel the patient was a candidate for lumpectomy at baseline assessment?
+
+                                                                      Cumulative    Cumulative
+                         candforlumpectmy    Frequency     Percent     Frequency      Percent
+                         ---------------------------------------------------------------------
+                         No                         1       33.33             1        33.33
+                         Yes                        2       66.67             3       100.00
+
+                                      Menopausal status at time of randomization
+
+                                                                    Cumulative    Cumulative
+                           menostatrand    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           Post                   2       66.67             2        66.67
+                           Pre                    1       33.33             3       100.00

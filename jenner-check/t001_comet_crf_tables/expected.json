@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-08T15:58:22.697950Z",
+  "_captured_run_id": "r_aaeba36c370042a893e03b21d630c884",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.ELIG created, with 4 rows and 12 columns.",
+    "NOTE: Table WORK.RANDOMIZATION created, with 3 rows and 13 columns.",
+    "NOTE: Table WORK.DEMOGRAPHICS_B created, with 3 rows and 23 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
